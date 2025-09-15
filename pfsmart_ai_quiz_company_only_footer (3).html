@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PF‑Smart Energy & AI Safety — Firmowy Quiz z AI</title>
+  <style>
+    :root {
+      --bg:#0f1420; --card:#141a2a; --text:#e8eefc; --muted:#a8b6d9;
+      --accent:#7db3ff; --good:#17b26a; --bad:#ef4444; --border:#24314f;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+    .container { max-width:1000px; margin:24px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin:16px 0;
+             box-shadow:0 0 0 1px rgba(0,0,0,.2), 0 8px 20px rgba(0,0,0,.25); }
+    .header { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+    h1 { margin:0; font-size:28px; }
+    .subtitle { color:var(--muted); }
+    .grid { display:grid; gap:16px; }
+    @media (min-width:860px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .qcard { background:#10182a; border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .question { font-weight:700; margin-bottom:10px; }
+    .options { display:grid; gap:10px; }
+    .option { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+    .option input { accent-color: var(--accent); }
+    .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    button { background:#1f2a44; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 14px; cursor:pointer; font-weight:600; }
+    button:hover { filter:brightness(1.1); }
+    .score { font-size:18px; font-weight:700; padding:8px 12px; border-radius:10px; background:#0e1626; border:1px solid var(--border); }
+    .muted { color:var(--muted); font-size:14px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card header" style="margin-top:0;">
+      <h1>PF‑Smart Energy & AI Safety — Firmowy Quiz z AI</h1>
+      <div class="subtitle">Wybierz odpowiedzi i kliknij „Sprawdź wynik”. Pokaż odpowiedzi odsłania klucz. Reset czyści wybory.</div>
+    </div>
+
+    <div class="card">
+      <div id="quizGrid" class="grid"></div>
+      <div class="controls" style="margin-top:12px">
+        <button id="checkBtn">Sprawdź wynik</button>
+        <button id="showAnswersBtn">Pokaż odpowiedzi</button>
+        <button id="resetBtn">Reset</button>
+        <span class="score" id="scoreBox">Wynik: —</span>
+      </div>
+      <div id="review" class="muted" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="answer-key hidden" id="answerKey"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {q:"1. Czym jest AI (sztuczna inteligencja)?", options:[
+        "a) Program komputerowy, który zawsze działa lepiej od człowieka.",
+        "b) Zbiór algorytmów i modeli uczących się na danych do wykonywania zadań.",
+        "c) Robot humanoidalny, który potrafi myśleć samodzielnie.",
+        "d) Nowa wersja internetu."], correct:1},
+      {q:"2. Co oznacza termin machine learning?", options:[
+        "a) Programowanie ręczne wszystkich reguł przez inżyniera.",
+        "b) Uczenie się na podstawie doświadczeń człowieka.",
+        "c) Algorytmy, które same poprawiają swoje działanie dzięki danym.",
+        "d) Nauka obsługi maszyn w fabryce."], correct:2},
+      {q:"3. Do czego najczęściej używa się AI w biznesie?", options:[
+        "a) Do pisania bajek.",
+        "b) Do analizy danych, automatyzacji procesów i wsparcia decyzji.",
+        "c) Do budowania rakiet kosmicznych.",
+        "d) Do gry w karty online."], correct:1},
+      {q:"4. Czym różni się ChatGPT od wyszukiwarki Google?", options:[
+        "a) ChatGPT generuje odpowiedzi na podstawie modeli, Google wyszukuje linki.",
+        "b) ChatGPT zawsze podaje źródła, Google nie.",
+        "c) Google uczy się od ludzi, a ChatGPT nie.",
+        "d) Nie ma żadnej różnicy."], correct:0},
+      {q:"5. Co to jest prompt engineering?", options:[
+        "a) Budowanie maszyn w fabryce.",
+        "b) Projektowanie komend dla robotów fizycznych.",
+        "c) Sztuka pisania odpowiednich poleceń, aby uzyskać lepsze odpowiedzi od AI.",
+        "d) Projektowanie stron internetowych."], correct:2},
+      {q:"6. W czym AI jest szczególnie dobre?", options:[
+        "a) Kreatywność, przetwarzanie danych, automatyzacja powtarzalnych zadań.",
+        "b) Gotowanie i prowadzenie samochodu w każdej sytuacji.",
+        "c) Odczytywanie emocji ludzi w 100% bezbłędnie.",
+        "d) Myślenie filozoficzne jak człowiek."], correct:0},
+      {q:"7. Jakie jest jedno z największych ryzyk używania AI?", options:[
+        "a) Że będzie pisać książki szybciej niż człowiek.",
+        "b) Możliwość tworzenia błędnych lub nieprawdziwych informacji (halucynacje).",
+        "c) Że nigdy się nie pomyli.",
+        "d) Że zawsze działa offline."], correct:1}
+    ];
+
+    const quizGrid = document.getElementById("quizGrid");
+    const scoreBox = document.getElementById("scoreBox");
+    const review = document.getElementById("review");
+    const answerKey = document.getElementById("answerKey");
+
+    function render() {
+      quizGrid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "qcard";
+        const qEl = document.createElement("div");
+        qEl.className = "question";
+        qEl.textContent = q.q;
+        card.appendChild(qEl);
+        const opts = document.createElement("div");
+        opts.className = "options";
+        q.options.forEach((opt, oi) => {
+          const id = `q${idx}_o${oi}`;
+          const label = document.createElement("label");
+          label.className = "option";
+          label.setAttribute("for", id);
+          label.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${oi}"> ${opt}`;
+          opts.appendChild(label);
+        });
+        card.appendChild(opts);
+        quizGrid.appendChild(card);
+      });
+      let key = "<b>Klucz odpowiedzi:</b><br>";
+      QUESTIONS.forEach((q,i)=> key += `P${i+1}: ${["a","b","c","d"][q.correct]}<br>`);
+      answerKey.innerHTML = key;
+    }
+
+    function check() {
+      let score = 0;
+      let details = [];
+      QUESTIONS.forEach((q, i) => {
+        const chosen = document.querySelector(`input[name="q${i}"]:checked`);
+        const ans = chosen ? parseInt(chosen.value, 10) : -1;
+        const ok = ans === q.correct;
+        if (ok) score++;
+        details.push(`P${i+1}: poprawna ${["a","b","c","d"][q.correct]} — ${ok ? "OK" : "BŁĄD"}`);
+
+        const radios = document.querySelectorAll(`input[name="q${i}"]`);
+        radios.forEach(r => {
+          const label = r.parentElement;
+          label.style.borderColor = "var(--border)";
+          label.style.color = "inherit";
+          if (parseInt(r.value,10) === q.correct) {
+            label.style.color = "var(--good)";
+            label.style.borderColor = "var(--good)";
+          } else if (chosen && r === chosen && ans !== q.correct) {
+            label.style.color = "var(--bad)";
+            label.style.borderColor = "var(--bad)";
+          }
+        });
+      });
+      scoreBox.textContent = `Wynik: ${score}/${QUESTIONS.length}`;
+      review.textContent = details.join(" | ");
+    }
+
+    function resetAll() {
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      scoreBox.textContent = "Wynik: —";
+      review.textContent = "";
+      answerKey.classList.add("hidden");
+      document.querySelectorAll('.option').forEach(l => {
+        l.style.color = "inherit"; l.style.borderColor = "var(--border)";
+      });
+    }
+
+    function showAnswers() { answerKey.classList.toggle("hidden"); }
+    document.addEventListener("click", (e)=>{ if(e.target.id==='checkBtn') check(); if(e.target.id==='resetBtn') resetAll(); if(e.target.id==='showAnswersBtn') showAnswers(); });
+    render();
+  </script>
+</body>
+</html>
