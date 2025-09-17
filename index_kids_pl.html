@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz dla Dzieci – PF-Smart</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#f0f8ff; margin:0; padding:0; text-align:center;}
+    header {background:#003366; color:white; padding:20px;}
+    .brand {display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;}
+    .brand img {height:70px; width:auto;}
+    .brand span {font-size:20px; font-weight:800; color:#ffcc00;}
+    .quiz {max-width:800px; margin:20px auto; background:#fff; padding:20px; border-radius:10px; text-align:left;}
+    .question {margin-bottom:12px;}
+    .answers label {display:block; margin:4px 0;}
+    button {margin:10px; padding:10px 20px; border:none; border-radius:6px; cursor:pointer;}
+    .check {background:#003366; color:#fff;}
+    .reset {background:#aaa; color:#fff;}
+    #result {font-size:18px; font-weight:bold; margin-top:10px; text-align:center;}
+    footer {margin-top:30px; padding:20px; background:#f8f8f8;}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Logo PF-Smart">
+    <span>Rozwój Twojego Dziecka jest dla nas ważny</span>
+  </div>
+</header>
+
+<div class="quiz" id="quiz"></div>
+
+<div style="text-align:center;">
+  <button class="check" onclick="submitQuiz()">Sprawdź wynik</button>
+  <button class="reset" onclick="resetQuiz()">Reset</button>
+</div>
+
+<p id="result"></p>
+
+<footer>
+  © PF-Smart Energy & AI Safety — Edukacyjny quiz dla dzieci
+</footer>
+
+<script>
+const quizData = [
+  {q:"1. Ile to jest 2 + 2?", a:["3","4","5"], c:"4"},
+  {q:"2. Które zwierzę miauczy?", a:["Kot","Pies","Krowa"], c:"Kot"},
+  {q:"3. Ile dni ma tydzień?", a:["5","6","7"], c:"7"},
+  {q:"4. Jakie jest przeciwieństwo dnia?", a:["Poranek","Noc","Słońce"], c:"Noc"},
+  {q:"5. Ile nóg ma pająk?", a:["6","8","10"], c:"8"},
+  {q:"6. Jakie warzywo jest czerwone?", a:["Marchew","Pomidor","Sałata"], c:"Pomidor"},
+  {q:"7. Ile kół ma rower?", a:["1","2","3"], c:"2"},
+  {q:"8. Co daje nam światło w dzień?", a:["Księżyc","Słońce","Gwiazdy"], c:"Słońce"},
+  {q:"9. Jakie zwierzę daje mleko?", a:["Owca","Krowa","Koń"], c:"Krowa"},
+  {q:"10. Ile liter ma alfabet polski?", a:["32","35","44"], c:"32"},
+  {q:"11. Co pijemy, żeby ugasić pragnienie?", a:["Mleko","Woda","Herbata"], c:"Woda"},
+  {q:"12. Jak nazywa się planeta, na której żyjemy?", a:["Mars","Ziemia","Jowisz"], c:"Ziemia"},
+  {q:"13. Ile palców ma człowiek na obu dłoniach?", a:["8","10","12"], c:"10"},
+  {q:"14. Jakie zwierzę mieszka w ulu?", a:["Pszczoła","Mucha","Komar"], c:"Pszczoła"},
+  {q:"15. Co rośnie w lesie: sosna czy bananowiec?", a:["Sosna","Bananowiec"], c:"Sosna"},
+  {q:"16. Ile to jest 5 + 5?", a:["9","10","11"], c:"10"},
+  {q:"17. Jakie zwierzę szczeka?", a:["Kot","Koń","Pies"], c:"Pies"},
+  {q:"18. Co jest większe: mrówka czy słoń?", a:["Mrówka","Słoń"], c:"Słoń"},
+  {q:"19. Ile to jest 3 × 3?", a:["6","9","12"], c:"9"},
+  {q:"20. Jakiego koloru jest niebo w dzień?", a:["Niebieskie","Czerwone","Zielone"], c:"Niebieskie"},
+  {q:"21. Co rośnie w ogrodzie: róża czy komputer?", a:["Róża","Komputer"], c:"Róża"},
+  {q:"22. Ile nóg ma koń?", a:["2","4","6"], c:"4"},
+  {q:"23. Jakiego koloru jest cytryna?", a:["Żółta","Czerwona","Niebieska"], c:"Żółta"},
+  {q:"24. Ile to jest 10 - 3?", a:["6","7","8"], c:"7"},
+  {q:"25. Które zwierzę umie latać?", a:["Kura","Kaczka","Orzeł"], c:"Orzeł"},
+  {q:"26. Jakiego koloru jest marchew?", a:["Pomarańczowa","Żółta","Czarna"], c:"Pomarańczowa"},
+  {q:"27. Ile miesięcy ma rok?", a:["10","12","14"], c:"12"},
+  {q:"28. Jakie zwierzę ryczy?", a:["Lew","Koń","Świnia"], c:"Lew"},
+  {q:"29. Ile godzin ma doba?", a:["12","24","36"], c:"24"},
+  {q:"30. Co rośnie na drzewach: jabłka czy ryby?", a:["Jabłka","Ryby"], c:"Jabłka"}
+];
+
+const quizContainer = document.getElementById("quiz");
+
+function loadQuiz(){
+  quizData.forEach((q,i)=>{
+    const div=document.createElement("div");
+    div.className="question";
+    div.innerHTML=`<p><b>${q.q}</b></p>`;
+    q.a.forEach(ans=>{
+      div.innerHTML+=`<label><input type="radio" name="q${i}" value="${ans}"> ${ans}</label>`;
+    });
+    quizContainer.appendChild(div);
+  });
+}
+function submitQuiz(){
+  let score=0;
+  quizData.forEach((q,i)=>{
+    const sel=document.querySelector(`input[name="q${i}"]:checked`);
+    if(sel && sel.value===q.c) score++;
+  });
+  document.getElementById("result").innerText=`Twój wynik: ${score} / ${quizData.length}`;
+}
+function resetQuiz(){
+  quizContainer.innerHTML="";
+  loadQuiz();
+  document.getElementById("result").innerText="";
+}
+loadQuiz();
+</script>
+
+</body>
+</html>
